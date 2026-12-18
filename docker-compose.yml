@@ -1,0 +1,55 @@
+
+services:
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: private-search-postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    shm_size: 256mb
+    mem_limit: 1g
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  opensearch:
+    image: opensearchproject/opensearch:2.19.3
+    container_name: private-search-opensearch
+    restart: unless-stopped
+
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g
+
+    ports:
+      - "127.0.0.1:${OPENSEARCH_PORT}:9200"
+
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+
+    mem_limit: 2g
+
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+
+volumes:
+  postgres_data:
+  opensearch_data:

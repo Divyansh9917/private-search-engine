@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     APP_VERSION:str="1.0.0"
     DEBUG:bool=True
 
+    DATABASE_URL:str
+
     model_config=SettingsConfigDict(
         env_file=PROJECT_ROOT/".env",
         env_file_encoding="utf-8",
